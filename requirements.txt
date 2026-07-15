@@ -1,0 +1,10 @@
+flask>=3.0.0
+python-docx>=1.1.0
+pandas>=2.2.0
+spacy>=3.7.0
+pytest>=8.0.0
+openpyxl
+python-docx
+scikit-learn
+matplotlib
+pillow

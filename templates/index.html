@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CR Quality Checker</title>
+</head>
+
+<body>
+
+    <h1>Upload CR Document</h1>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+
+        <input
+            type="file"
+            name="file"
+            accept=".docx"
+            required
+        >
+
+        <button type="submit">
+            Upload
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>Result</h2>
+
+    <pre id="result"></pre>
+
+    <hr>
+
+    <h2>Ask a question about the document</h2>
+
+    <form id="queryForm">
+        <input
+            type="text"
+            id="question"
+            name="question"
+            placeholder="Ask something about the uploaded CR..."
+            required
+            style="width: 70%;"
+        >
+        <button type="submit">Ask</button>
+    </form>
+
+    <pre id="queryResult"></pre>
+
+    <script>
+
+        let lastJsonFile = "";
+
+        const uploadForm = document.getElementById("uploadForm");
+        const queryForm = document.getElementById("queryForm");
+
+        uploadForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(uploadForm);
+            const response = await fetch("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+            document.getElementById("result").textContent = JSON.stringify(data, null, 4);
+
+            if (data.success && data.json_file) {
+                lastJsonFile = data.json_file;
+            }
+        });
+
+        queryForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const question = document.getElementById("question").value.trim();
+            if (!question) {
+                return;
+            }
+
+            if (!lastJsonFile) {
+                document.getElementById("queryResult").textContent = "Upload a document first.";
+                return;
+            }
+
+            const response = await fetch("/query", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    json_file: lastJsonFile,
+                    question: question
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("queryResult").textContent = JSON.stringify(data, null, 4);
+        });
+
+    </script>
+
+</body>
+
+</html>
